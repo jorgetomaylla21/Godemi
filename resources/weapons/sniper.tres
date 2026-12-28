@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_name = "Sniper"
+damage = 4
+fire_rate = 0.9
+bullet_speed = 1650.0
+pellets = 1
+spread_degrees = 0.0
+mag_size = 5
+reload_time = 1.6
+automatic = false
+pierce_count = 3
+explosion_radius = 0.0
+knockback_multiplier = 1.9
+screen_shake = 7.5
+bullet_radius = 4.5
+bullet_lifetime = 2.5
+bullet_color = Color(0.76, 0.55, 1, 1)
+gun_color = Color(0.72, 0.72, 0.88, 1)
+gun_length = 44.0
+gun_width = 7.0

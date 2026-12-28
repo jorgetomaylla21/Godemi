@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://b7ofphpnfp8qg"]
+
+[ext_resource type="Script" uid="uid://bsusfmr4l8vrc" path="res://scripts/bullet.gd" id="1_mkf8s"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fqlay"]
+radius = 5.0
+
+[node name="Bullet" type="Area2D" unique_id=479778023]
+collision_layer = 8
+collision_mask = 5
+script = ExtResource("1_mkf8s")
+
+[node name="Body" type="Polygon2D" parent="." unique_id=708105052]
+color = Color(1, 0.9, 0.3, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1955125372]
+shape = SubResource("CircleShape2D_fqlay")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1428172911]
+rect = Rect2(-6, -6, 12, 12)
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="screen_exited" from="VisibleOnScreenNotifier2D" to="." method="_on_visible_on_screen_notifier_2d_screen_exited"]

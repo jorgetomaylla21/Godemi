@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_name = "Launcher"
+damage = 3
+fire_rate = 0.85
+bullet_speed = 540.0
+pellets = 1
+spread_degrees = 1.5
+mag_size = 4
+reload_time = 1.75
+automatic = false
+pierce_count = 0
+explosion_radius = 120.0
+knockback_multiplier = 2.4
+screen_shake = 9.5
+bullet_radius = 8.0
+bullet_lifetime = 2.2
+bullet_color = Color(1, 0.38, 0.2, 1)
+gun_color = Color(0.52, 0.62, 0.42, 1)
+gun_length = 36.0
+gun_width = 14.0

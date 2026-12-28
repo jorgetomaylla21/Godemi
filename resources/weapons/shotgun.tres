@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_name = "Shotgun"
+damage = 1
+fire_rate = 1.25
+bullet_speed = 780.0
+pellets = 6
+spread_degrees = 28.0
+mag_size = 6
+reload_time = 1.35
+automatic = false
+pierce_count = 0
+explosion_radius = 0.0
+knockback_multiplier = 1.85
+screen_shake = 6.5
+bullet_radius = 4.5
+bullet_lifetime = 1.2
+bullet_color = Color(1, 0.65, 0.2, 1)
+gun_color = Color(0.68, 0.56, 0.44, 1)
+gun_length = 34.0
+gun_width = 11.0

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_wd"]
+
+[resource]
+script = ExtResource("1_wd")
+weapon_name = "SMG"
+damage = 1
+fire_rate = 11.0
+bullet_speed = 860.0
+pellets = 1
+spread_degrees = 8.0
+mag_size = 30
+reload_time = 1.2
+automatic = true
+pierce_count = 0
+explosion_radius = 0.0
+knockback_multiplier = 0.65
+screen_shake = 1.5
+bullet_radius = 4.0
+bullet_lifetime = 2.0
+bullet_color = Color(0.55, 0.95, 1, 1)
+gun_color = Color(0.45, 0.65, 0.78, 1)
+gun_length = 32.0
+gun_width = 9.0

@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dv0y087x4j3l"]
+
+[ext_resource type="Script" uid="uid://dl5nwlw2f2xj" path="res://scripts/Enemy.gd" id="1_3gvst"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fqlay"]
+radius = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_hp_bg"]
+bg_color = Color(0.12, 0.12, 0.16, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_hp_fill"]
+bg_color = Color(0.95, 0.3, 0.3, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="Enemy" type="CharacterBody2D" unique_id=804053639 groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_3gvst")
+
+[node name="Body" type="Polygon2D" parent="." unique_id=971587075]
+color = Color(0.92, 0.25, 0.28, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1939212860]
+shape = SubResource("CircleShape2D_fqlay")
+
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=1498210345]
+visible = false
+offset_left = -20.0
+offset_top = -34.0
+offset_right = 20.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_enemy_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_enemy_hp_fill")
+max_value = 3.0
+value = 3.0
+show_percentage = false
