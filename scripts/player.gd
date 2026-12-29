@@ -126,12 +126,14 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if _dash_timer > 0.0:
+		collision_mask = 1 # pass cleanly through enemies while dashing
 		velocity = _dash_direction * dash_speed
 		_dash_ghost_timer -= delta
 		if _dash_ghost_timer <= 0.0:
 			_dash_ghost_timer = 0.032
 			_spawn_dash_ghost()
 	else:
+		collision_mask = 5 # world + enemy
 		velocity = input_dir * speed
 	move_and_slide()
 
@@ -381,6 +383,11 @@ func _check_contact_damage() -> void:
 		if body.is_in_group("enemies"):
 			var dmg = body.get("contact_damage")
 			take_damage(dmg if dmg != null else 20)
+			if body.has_method("apply_knockback"):
+				var push_dir := global_position.direction_to(body.global_position)
+				if push_dir == Vector2.ZERO:
+					push_dir = Vector2.RIGHT
+				body.apply_knockback(push_dir, 280.0)
 			break
 
 

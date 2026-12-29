@@ -1,55 +1,75 @@
-# Top-Down Shooter Polish Plan
+# The GoDemi Project — Development Roadmap
 
-This roadmap tracks the planned upgrades from the initial circle-prototype into a polished top-down shooter.
+> Story & design spec: [story.md](story.md) · Original concept: [vision.txt](vision.txt)
 
-## Step 1 — Combat Foundations & Visual Readability ✅ (completed)
+---
+
+## Phase 1 — Combat & Prototype Foundations ✅
+
+### Step 1 — Combat Foundations & Visual Readability ✅ (completed)
 - [x] Configure named 2D physics collision layers (`world`, `player`, `enemy`, `player_bullet`, `enemy_bullet`) in `project.godot`
-- [x] Set a dark background color so bright entities have strong contrast
-- [x] Convert `Bullet` from `CharacterBody2D` to `Area2D` (no physical knock-pushing), increase speed, add damage, hit detection (`body_entered`), and off-screen cleanup (`VisibleOnScreenNotifier2D` + lifetime fallback)
-- [x] Fix `Enemy` hitbox radius to match its `20.0` drawn radius, move movement into `_physics_process`, add health + `take_damage()` + death (`queue_free()`), and color it red
-- [x] Color `Player` cyan, add a `Gun` polygon barrel so rotation is readable, add a `Muzzle` (`Marker2D`) spawn point, and attach a smoothed `Camera2D`
-- [x] Remove the stray `Bullet` node from `game.tscn` and place a few spaced test enemies
+- [x] Dark background contrast, `Area2D` bullets with hit detection & off-screen cleanup
+- [x] `Enemy` hitbox synced to `20.0` radius, `_physics_process` movement, health & death
+- [x] Colored `Player` with `Gun` barrel, `Muzzle` spawn point, and smoothed `Camera2D`
 
-## Step 2 — Health, Damage, Spawner & Game Loop ✅ (completed)
-- [x] Add player HP, enemy contact damage, and brief invulnerability frames (i-frames) with blink feedback
-- [x] Add a `CanvasLayer` HUD with a player health bar and score/survival timer
-- [x] Add tiny floating health bars above damaged enemies (hidden when at full HP)
-- [x] Add an enemy spawner that spawns enemies just outside the camera bounds on a scaling timer
-- [x] Add a Game Over overlay with a quick Restart button (and hotkey)
+### Step 2 — Health, Damage, Spawner & Game Loop ✅ (completed)
+- [x] Player HP, hurtbox contact damage, i-frames blink feedback
+- [x] HUD health bar, score, timer, floating enemy HP bars
+- [x] Scaling off-screen enemy spawner and Game Over / Restart (`R`) overlay
 
-## Step 3 — Game Feel & Polish ("Juice") ✅ (completed)
-- [x] Hit flash (`modulate` white briefly) and subtle knockback impulse when enemies take damage
-- [x] Floating damage numbers on hit
-- [x] Brief screen shake on shots, hits, and explosions
-- [x] Muzzle flash and enemy death burst particles (`GPUParticles2D` / `CPUParticles2D`)
-- [x] Basic SFX (shoot, hit thud, enemy pop, player hurt, reload, pickup)
-- [x] Custom crosshair cursor and subtle camera look-ahead toward the mouse
+### Step 3 — Game Feel & Polish ("Juice") ✅ (completed)
+- [x] Hit flash, knockback, floating damage numbers, death bursts
+- [x] Muzzle flash, gun recoil, screen shake, camera look-ahead
+- [x] Procedural `Sfx` autoload and custom outlined crosshair
 
-## Step 4 — Weapon Variety & Movement Ability ✅ (completed)
-- [x] Create a `WeaponData` custom `Resource` (`damage`, `fire_rate`, `bullet_speed`, `pellets`, `spread`, `ammo`, `reload_time`, `automatic`)
-- [x] Implement initial weapon set:
-  - **Pistol** (balanced semi-auto starter)
-  - **Shotgun** (multi-pellet spread + knockback)
-  - **SMG / Assault Rifle** (hold left-click via `is_action_pressed` + fire cooldown)
-  - **Sniper / Railgun** (high-speed piercing shot)
-  - **Launcher / Grenade** (explosive AoE projectile)
-- [x] Weapon switching (`1–5` / mouse wheel) and HUD indicator (weapon name + ammo/reload)
-- [x] Add optional temporary weapon crate drops from enemies
-- [x] Add a **Dash / Dodge roll** (`Space` or `Shift`) with cooldown and ghost trail
+### Step 4 — Weapon Variety & Movement Ability ✅ (completed)
+- [x] `WeaponData` resource with Pistol, Shotgun, SMG, Sniper, and Launcher `.tres` files
+- [x] Weapon switching (`1–5` / scroll wheel), ammo/reload (`R`), supply crates, and Dash (`Space`/`Shift`)
 
-## Step 5 — Procedural / Infinite World Generation ✅ (completed)
-- [x] Build a chunk-based world manager keyed by `Vector2i(chunk_x, chunk_y)` (e.g., `512×512` px chunks) loading a `3×3` grid around the player and freeing distant chunks
-- [x] Seed each chunk deterministically from `world_seed` + chunk coordinates so backtracking is consistent
-- [x] Render subtle ground grid/details (pebbles, tiles, patches) so player movement feels grounded
-- [x] Add cover obstacles (rocks/pillars/walls on the `world` collision layer) to kite enemies around
-- [x] Use `FastNoiseLite` for biome transitions (e.g., grass, ruins, desert, ice) and landmark props/loot crates
+### Step 5 — Procedural Chunk World Foundation ✅ (completed)
+- [x] Deterministic `Vector2i` chunk streaming with seamless `FastNoiseLite` blending
+- [x] Cover obstacles, landmark pads with persistent crates, and obstacle-safe spawning
 
-## Step 6 — Enemy Variety & Progression ✅ (completed)
-- [x] Differentiate enemies with color + shape + behavior:
-  - **Chaser** (red circle) — current baseline
-  - **Sprinter** (yellow triangle) — fast, low HP, burst rush
-  - **Tank** (purple hexagon/square) — slow, high HP, knockback resistant
-  - **Shooter** (orange diamond) — maintains range, fires telegraphed `enemy_bullet` projectiles
-  - **Splitter** (green circle) — splits into 2 smaller fast enemies on death
-- [x] Scale enemy wave composition by survival time or biome
-- [x] Optional: XP gems and upgrade cards on level-up / wave clear
+### Step 6 — Enemy Variety & Progression ✅ (completed)
+- [x] Chaser, Sprinter, Tank, Shooter (with telegraphed `enemy_bullet`), Splitter (+ Mini Chasers)
+- [x] Wave scaling, magnetized XP gems, XP bar, and Level-Up upgrade cards (`1–3`)
+
+---
+
+## Phase 2 — The GoDemi Project (Circular Island & Story)
+
+### Step 7 — Circular Walled City-Island Foundation ✅ (completed)
+- [x] Rename project to **The GoDemi Project** in `project.godot`
+- [x] Re-center world on `(0, 0)` with a circular walled island (`r = 3000 px`) surrounded by ocean
+- [x] Concentric urban zones (**Center Plaza**, **Mid-City**, **Outer Ring**) with smooth blended ground textures, ring roads, and cardinal avenues
+- [x] Solid circular concrete perimeter wall with 3 visible extraction landmarks:
+  - East: **Seawall Boat Dock** (Ending A)
+  - North: **Wall Tower Helipad** (Ending B)
+  - West: **Main Perimeter Gate** (Ending C)
+- [x] Circular radar minimap showing zones, roads, wall, landmarks, and player position/aim
+- [x] Distance-from-center enemy difficulty scaling (zone-based archetype weights + HP scaling) and wall-bounded spawning
+
+### Step 8 — Multi-Floor Enterable Buildings ✅ (completed)
+- [x] Reusable `Building` system matching the locked spec: fade roof out on entry + stairwell trigger swapping active floor layers (`Sub-Basement ↔ Basement ↔ Floor 1 ↔ Floor 2 ↔ Rooftop`)
+- [x] Floor-isolated visibility and collision masks so inactive floors don't render or block movement/bullets
+- [x] Place initial enterable buildings in **Center Plaza** & **Mid-City** (including the first tutorial building and Kestrel's apartment block)
+
+### Step 9 — Cutscene, Dialogue & Trust System ✅ (completed)
+- [x] Reusable in-engine cutscene manager (`Camera2D` pans, letterbox bars, input lock)
+- [x] Dialogue box UI with speaker name, portrait slot, synth voice blips, and choice buttons (`1–3`)
+- [x] Persistent trust flags for **Mira**, **Kestrel**, and **Dr. Vance**
+- [x] Wire Prologue awakening, Mira radio call, Kestrel meeting, and Outer Wall lockdown scan
+
+### Step 10 — Underground Run-Down Lab (Zone 4) ✅ (completed)
+- [x] Basement → Sub-Basement descent transition into the dark, flickering **Underground Lab**
+- [x] Broken containment pods, environmental story logs, backup generator/terminal objective
+- [x] **Experiment Reveal** cutscene & Act III major alliance choice
+- [x] Lab Security Lockdown mini-boss wave + **Master Wall Clearance Key**
+
+### Step 11 — Finale, Wall Warden Boss & 3 Branching Endings ✅ (completed)
+- [x] Surface alert state reflecting Act III decision
+- [x] **Wall Warden** finale encounter and branch-specific extraction routes:
+  - **Ending A (Mira):** Small boat extraction from the East Seawall Dock
+  - **Ending B (Kestrel / Vance):** Helicopter extraction from the North Wall Tower Helipad
+  - **Ending C (Lone Wolf):** Breaking down the West Main Perimeter Gate
+- [x] Ending cutscenes, credits/summary screen, and replay option

@@ -32,7 +32,16 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	global_position += direction.normalized() * speed * delta
+	var step := direction.normalized() * speed * delta
+	var next_pos := global_position + step
+
+	# Swept wall check so enemy bullets never tunnel through thin walls or corners
+	var query := PhysicsRayQueryParameters2D.create(global_position, next_pos, 1)
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		queue_free()
+		return
+
+	global_position = next_pos
 	_age += delta
 	if _age >= lifetime:
 		queue_free()

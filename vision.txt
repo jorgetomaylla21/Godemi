@@ -1,0 +1,7 @@
+We currently have the main mechanincs for the game but now I want to make my game into a city themed island where you have to escape.
+Its gonna be a big circular map isolated from the mainland, there are walls sorrounding the island. 
+You wake up alone and confused, dont know why you are there, and you have to explore the island. The farther out you explore the harder the enemies become.
+And you encounter interesting characters who you may or may not trust, who will impact the story and your decison will impact the story.
+There will be an underground section of the map that will be a run down lab themed, where you find out that you were an experiment.
+When you go into a building you can see the floor top down and can go hiher up or down the building.
+The main goal is to escape the island. 

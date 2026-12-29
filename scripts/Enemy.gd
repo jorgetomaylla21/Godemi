@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal died(score_value: int)
 signal split_spawned(child_enemy: Node2D)
+signal boss_health_changed(current: int, maximum: int)
 
 enum EnemyType { CHASER, SPRINTER, TANK, SHOOTER, SPLITTER, MINI_CHASER }
 
@@ -37,6 +38,9 @@ var _dash_dir: Vector2 = Vector2.RIGHT
 var _shoot_cooldown: float = 1.8
 var _shoot_telegraph: float = 0.0
 var _strafe_sign: float = 1.0
+var _is_in_lab_guardian: bool = false
+var _is_wall_warden: bool = false
+var _boss_volley_count: int = 0
 
 @onready var body_poly: Polygon2D = $Body
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -121,6 +125,29 @@ func configure(type: EnemyType) -> void:
 			_base_body_color = Color(0.48, 0.95, 0.45, 1.0)
 			drop_chance = 0.06
 
+	if _is_in_lab_guardian:
+		_radius = 34.0
+		max_health = 28
+		speed = 108.0
+		contact_damage = 28
+		score_value = 120
+		xp_value = 60
+		knockback_resistance = 0.85
+		_base_body_color = Color(0.86, 0.22, 0.56, 1.0)
+		drop_chance = 1.0
+		_shoot_cooldown = 1.5
+	elif _is_wall_warden:
+		_radius = 40.0
+		max_health = 50
+		speed = 112.0
+		contact_damage = 32
+		score_value = 300
+		xp_value = 100
+		knockback_resistance = 0.90
+		_base_body_color = Color(0.95, 0.24, 0.24, 1.0)
+		drop_chance = 0.0
+		_shoot_cooldown = 1.35
+
 	health = max_health
 	if is_node_ready():
 		_apply_visuals()
@@ -152,8 +179,9 @@ func _apply_visuals() -> void:
 			])
 		EnemyType.TANK:
 			var hex := PackedVector2Array()
-			for i in range(6):
-				var a := TAU * float(i) / 6.0 + PI / 6.0
+			var sides := 8 if _is_wall_warden else 6
+			for i in range(sides):
+				var a := TAU * float(i) / float(sides) + PI / float(sides)
 				hex.append(Vector2(cos(a), sin(a)) * _radius)
 			body_poly.polygon = hex
 		EnemyType.SHOOTER:
@@ -191,6 +219,17 @@ func _physics_process(delta: float) -> void:
 				move_vel = _update_shooter(delta, to_player, dist)
 			_:
 				move_vel = to_player * speed
+				if _is_wall_warden:
+					_update_warden_attack(delta, to_player, dist)
+				elif _is_in_lab_guardian:
+					_update_guardian_attack(delta, to_player, dist)
+
+		# Prevent enemies from sticking/gluing directly onto the player's collider
+		var min_sep := _radius + 24.0
+		if dist < min_sep:
+			var push_away := -to_player if to_player != Vector2.ZERO else Vector2.RIGHT
+			var sep_strength := clampf((min_sep - dist) / 14.0, 0.35, 1.0)
+			move_vel = push_away * (speed * 0.9 * sep_strength)
 
 	velocity = move_vel + _knockback_velocity
 	move_and_slide()
@@ -224,8 +263,9 @@ func _update_sprinter(delta: float, to_player: Vector2) -> Vector2:
 
 
 func _update_shooter(delta: float, to_player: Vector2, dist: float) -> Vector2:
+	var has_los := _has_line_of_sight_to_player()
 	var move_vel := Vector2.ZERO
-	if dist > 390.0:
+	if not has_los or dist > 390.0:
 		move_vel = to_player * speed
 	elif dist < 225.0:
 		move_vel = -to_player * speed * 0.9
@@ -234,6 +274,11 @@ func _update_shooter(delta: float, to_player: Vector2, dist: float) -> Vector2:
 		move_vel = tangent * speed * 0.6
 
 	if _shoot_telegraph > 0.0:
+		if not has_los:
+			_shoot_telegraph = 0.0
+			if _flash_timer <= 0.0:
+				body_poly.color = _base_body_color
+			return move_vel
 		_shoot_telegraph -= delta
 		if _flash_timer <= 0.0:
 			body_poly.color = Color(1.0, 0.92, 0.55, 1.0)
@@ -244,10 +289,74 @@ func _update_shooter(delta: float, to_player: Vector2, dist: float) -> Vector2:
 		return move_vel * 0.35
 
 	_shoot_cooldown -= delta
-	if _shoot_cooldown <= 0.0 and dist < 560.0:
+	if _shoot_cooldown <= 0.0 and dist < 560.0 and has_los:
 		_shoot_telegraph = 0.42
 
 	return move_vel
+
+
+func configure_lab_guardian() -> void:
+	_is_in_lab_guardian = true
+	configure(EnemyType.TANK)
+
+
+func configure_wall_warden() -> void:
+	_is_wall_warden = true
+	configure(EnemyType.TANK)
+
+
+func _update_warden_attack(delta: float, to_player: Vector2, dist: float) -> void:
+	if _shoot_telegraph > 0.0:
+		_shoot_telegraph -= delta
+		if _flash_timer <= 0.0:
+			body_poly.color = Color(1.0, 0.78, 0.45, 1.0)
+		if _shoot_telegraph <= 0.0:
+			body_poly.color = _base_body_color
+			_boss_volley_count += 1
+			var enraged := health <= max_health / 2
+			if enraged and _boss_volley_count % 2 == 0:
+				# Phase 2 radial nova burst
+				var count := 10
+				for i in range(count):
+					var angle := TAU * float(i) / float(count)
+					_fire_enemy_bullet(Vector2.RIGHT.rotated(angle))
+				_shoot_cooldown = 1.9
+			elif _has_line_of_sight_to_player():
+				# Fanned 5-shot spread volley
+				for a in [-0.42, -0.21, 0.0, 0.21, 0.42]:
+					_fire_enemy_bullet(to_player.rotated(a))
+				_shoot_cooldown = 1.65 if enraged else 2.15
+		return
+
+	_shoot_cooldown -= delta
+	if _shoot_cooldown <= 0.0 and dist < 720.0:
+		_shoot_telegraph = 0.48
+
+
+func _update_guardian_attack(delta: float, to_player: Vector2, dist: float) -> void:
+	if _shoot_telegraph > 0.0:
+		_shoot_telegraph -= delta
+		if _flash_timer <= 0.0:
+			body_poly.color = Color(1.0, 0.72, 0.85, 1.0)
+		if _shoot_telegraph <= 0.0:
+			body_poly.color = _base_body_color
+			if _has_line_of_sight_to_player():
+				for a in [-0.24, 0.0, 0.24]:
+					_fire_enemy_bullet(to_player.rotated(a))
+			_shoot_cooldown = 2.4
+		return
+
+	_shoot_cooldown -= delta
+	if _shoot_cooldown <= 0.0 and dist < 620.0 and _has_line_of_sight_to_player():
+		_shoot_telegraph = 0.5
+
+
+func _has_line_of_sight_to_player() -> bool:
+	if not is_instance_valid(player):
+		return false
+	var query := PhysicsRayQueryParameters2D.create(global_position, player.global_position, 1)
+	query.exclude = [get_rid()]
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _fire_enemy_bullet(dir: Vector2) -> void:
@@ -255,13 +364,29 @@ func _fire_enemy_bullet(dir: Vector2) -> void:
 	if parent == null:
 		return
 
+	var safe_dir := dir.normalized() if dir != Vector2.ZERO else Vector2.RIGHT
+	var spawn_pos := global_position + safe_dir * (_radius + 6.0)
+
+	# Block muzzle clipping through thin walls
+	var muzzle_query := PhysicsRayQueryParameters2D.create(global_position, spawn_pos, 1)
+	muzzle_query.exclude = [get_rid()]
+	if not get_world_2d().direct_space_state.intersect_ray(muzzle_query).is_empty():
+		return
+
 	var bullet := Area2D.new()
 	bullet.set_script(EnemyBulletScript)
-	bullet.direction = dir if dir != Vector2.ZERO else Vector2.RIGHT
+	bullet.direction = safe_dir
 	bullet.damage = 15
 	bullet.speed = 360.0
+	bullet.position = spawn_pos
 	parent.call_deferred("add_child", bullet)
-	bullet.position = global_position + dir * (_radius + 6.0)
+
+
+func apply_knockback(push_dir: Vector2, strength: float) -> void:
+	if push_dir == Vector2.ZERO:
+		return
+	var resist := minf(knockback_resistance, 0.5) # always allow separation bounce
+	_knockback_velocity = push_dir.normalized() * strength * (1.0 - resist)
 
 
 func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO, knockback_mult: float = 1.0) -> void:
@@ -271,6 +396,8 @@ func take_damage(amount: int, knockback_dir: Vector2 = Vector2.ZERO, knockback_m
 	health = max(health - amount, 0)
 	health_bar.value = health
 	health_bar.visible = health > 0 and health < max_health
+	if _is_wall_warden or _is_in_lab_guardian:
+		boss_health_changed.emit(health, max_health)
 
 	_flash_timer = 0.09
 	body_poly.color = Color(1.0, 1.0, 1.0, 1.0)

@@ -15,6 +15,8 @@ var _pickup_wav: AudioStreamWAV
 var _explosion_wav: AudioStreamWAV
 var _dash_wav: AudioStreamWAV
 var _xp_wav: AudioStreamWAV
+var _step_wav: AudioStreamWAV
+var _blip_wav: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -34,6 +36,8 @@ func _ready() -> void:
 	_explosion_wav = _build_explosion()
 	_dash_wav = _build_dash()
 	_xp_wav = _build_xp()
+	_step_wav = _build_step()
+	_blip_wav = _build_blip()
 
 
 func play_shoot() -> void:
@@ -70,6 +74,14 @@ func play_dash() -> void:
 
 func play_xp() -> void:
 	_play(_xp_wav, -17.0, 0.94, 1.18)
+
+
+func play_step() -> void:
+	_play(_step_wav, -12.0, 0.92, 1.08)
+
+
+func play_voice_blip(pitch: float = 1.0) -> void:
+	_play(_blip_wav, -19.0, pitch * 0.95, pitch * 1.05)
 
 
 func _play(stream: AudioStreamWAV, volume_db: float, min_pitch: float, max_pitch: float) -> void:
@@ -231,4 +243,33 @@ func _build_xp() -> AudioStreamWAV:
 		phase += TAU * freq / SAMPLE_RATE
 		var env := pow(1.0 - t, 1.6)
 		out[i] = sin(phase) * env * 0.5
+	return _make_wav(out)
+
+
+func _build_step() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.16)
+	var out := PackedFloat32Array()
+	out.resize(count)
+	for i in range(count):
+		var t := float(i) / float(count)
+		var val := 0.0
+		if t < 0.25:
+			var lt := t / 0.25
+			val = sin(TAU * 135.0 * (float(i) / SAMPLE_RATE)) * (1.0 - lt) * 0.55
+		elif t > 0.45 and t < 0.72:
+			var lt2 := (t - 0.45) / 0.27
+			val = sin(TAU * 165.0 * (float(i) / SAMPLE_RATE)) * (1.0 - lt2) * 0.6
+		out[i] = val
+	return _make_wav(out)
+
+
+func _build_blip() -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * 0.036)
+	var out := PackedFloat32Array()
+	out.resize(count)
+	for i in range(count):
+		var t := float(i) / float(count)
+		var phase := TAU * 420.0 * (float(i) / SAMPLE_RATE)
+		var env := (1.0 - t) * (1.0 - t)
+		out[i] = (sin(phase) * 0.75 + (0.25 if sin(phase) >= 0.0 else -0.25)) * env * 0.65
 	return _make_wav(out)
